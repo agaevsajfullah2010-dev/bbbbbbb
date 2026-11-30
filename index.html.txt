@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>J.A.R.V.I.S. // MK-VII</title>
+  <style>
+    :root {
+      --bg: #02060d;
+      --panel: rgba(7, 17, 34, 0.9);
+      --panel-2: rgba(13, 30, 56, 0.95);
+      --line: rgba(56, 189, 248, 0.28);
+      --cyan: #38bdf8;
+      --cyan-hi: #e0f2fe;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --text: #f0f7ff;
+      --muted: #82a3c4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(56, 189, 248, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(3, 105, 161, 0.15), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+    }
+    .shell {
+      width: 100%;
+      max-width: 700px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 11px 14px;
+    }
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      font-size: 15px;
+      color: var(--cyan);
+    }
+    .sub {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--line);
+      color: var(--cyan-hi);
+    }
+    .holo-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    canvas#holo3d {
+      width: 100%;
+      max-width: 340px;
+      height: 220px;
+      border-radius: 16px;
+      background: radial-gradient(circle at center, rgba(14, 116, 144, 0.22), rgba(2, 6, 13, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      touch-action: none;
+    }
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      min-height: 18px;
+    }
+    .btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button.primary {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      color: var(--cyan-hi);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat {
+      max-height: 250px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.45;
+      max-width: 90%;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .msg.jarvis {
+      align-self: flex-start;
+      background: var(--panel-2);
+      border: 1px solid rgba(130, 163, 196, 0.22);
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input { flex: 1; }
+    details summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .cfg {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 3px 0;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div>
+        <div class="brand">J.A.R.V.I.S.</div>
+        <div class="sub">3D Hologram // Voice // AI Core</div>
+      </div>
+      <div class="chip" id="modeChip">Systemkern</div>
+    </div>
+
+    <div class="holo-box">
+      <canvas id="holo3d" width="340" height="220"></canvas>
+      <div class="status" id="statusText">Bereit, Sir. Tippen Sie auf „Sprechen“ oder sagen Sie „Jarvis“.</div>
+      <div class="btns">
+        <button class="primary" id="listenBtn">Sprechen</button>
+        <button id="wakeBtn">Dauer-Hören</button>
+        <button id="modelBtn">3D-Modus wechseln</button>
+        <button id="stopBtn">Stopp</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chat" id="chat">
+        <div class="msg jarvis">Guten Abend, Sir. 3D-Projektion, Sprachmodul und KI-Schnittstelle sind bereit.</div>
+      </div>
+      <div class="input-row">
+        <input id="cmdInput" type="text" placeholder="Befehl, 3D-Wunsch oder Frage..." />
+        <button class="primary" id="sendBtn">Senden</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>KI-Schlüssel, Stimme &amp; Protokolle</summary>
+        <div class="cfg">
+          <input id="keyInput" type="password" placeholder="Google Gemini API-Key (für volle KI-Antworten)" />
+          <div class="btns">
+            <button class="primary" id="saveKeyBtn">Key speichern</button>
+            <button id="clearKeyBtn">Key löschen</button>
+            <button id="saveVoiceBtn">Stimmprofil sichern</button>
+          </div>
+          <select id="voiceSelect">
+            <option value="">Beste deutsche Stimme automatisch</option>
+          </select>
+          <label class="toggle">
+            <span>Wake-Word „Jarvis“ im Dauer-Hören</span>
+            <input type="checkbox" id="wakeToggle" checked />
+          </label>
+          <div class="hint">
+            3D-Befehle: „3D Reaktor“, „3D Kugel“, „3D Gitter“. Mit Gemini-Key antwortet J.A.R.V.I.S. frei im Gesprächsverlauf; ohne Key laufen lokale Befehle, Notizen und Sicherheits-Checks.
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("holo3d");
+    const ctx = canvas.getContext("2d");
+    const statusText = document.getElementById("statusText");
+    const modeChip = document.getElementById("modeChip");
+    const chatEl = document.getElementById("chat");
+    const cmdInput = document.getElementById("cmdInput");
+    const keyInput = document.getElementById("keyInput");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const wakeToggle = document.getElementById("wakeToggle");
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null;
+    let loopMode = false;
+    let busy = false;
+    let holoMode = 0; // 0: Reaktor, 1: Kugel, 2: Gitter
+    let rotX = 0.45, rotY = 0.2, drag = false, lastX = 0, lastY = 0;
+    let pulse = 1;
+    const memory = [];
+
+    const savedKey = localStorage.getItem("jarvis_gemini_key") || "";
+    if (savedKey) keyInput.value = savedKey;
+    updateChip();
+
+    function updateChip() {
+      modeChip.textContent = localStorage.getItem("jarvis_gemini_key") ? "KI Aktiv" : "Systemkern";
+    }
+
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const savedUri = localStorage.getItem("jarvis_voice_uri") || "";
+      voiceSelect.innerHTML = '<option value="">Beste deutsche Stimme automatisch</option>';
+      voices
+        .filter(v => v.lang && v.lang.toLowerCase().startsWith("de"))
+        .forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          if (v.voiceURI === savedUri) opt.selected = true;
+          voiceSelect.appendChild(opt);
+        });
+    }
+    loadVoices();
+    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = loadVoices;
+
+    function addMsg(role, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = text;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    // --- 3D Wireframe / Hologram Renderer ---
+    function project3D(x, y, z, scale) {
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      let x1 = x * cosY - z * sinY;
+      let z1 = z * cosY + x * sinY;
+      let y1 = y * cosX - z1 * sinX;
+      let z2 = z1 * cosX + y * sinX;
+      const fov = 260;
+      const factor = fov / (fov + z2 + 120);
+      return {
+        x: canvas.width / 2 + x1 * scale * factor * pulse,
+        y: canvas.height / 2 + y1 * scale * factor * pulse
+      };
+    }
+
+    function drawLine3D(a, b, scale, color, width = 1.4) {
+      const p1 = project3D(a[0], a[1], a[2], scale);
+      const p2 = project3D(b[0], b[1], b[2], scale);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    }
+
+    function renderHolo() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!drag) {
+        rotY += busy ? 0.035 : 0.014;
+        rotX += 0.004;
+      }
+      const strokeMain = busy ? "rgba(251, 191, 36, 0.85)" : "rgba(56, 189, 248, 0.82)";
+      const strokeSoft = busy ? "rgba(251, 191, 36, 0.35)" : "rgba(56, 189, 248, 0.32)";
+
+      if (holoMode === 0) {
+        // 3D Arc-Reaktor / Ringstruktur
+        for (let r = 0; r < 3; r++) {
+          const rad = 0.7 + r * 0.35;
+          const pts = [];
+          for (let i = 0; i <= 24; i++) {
+            const ang = (i / 24) * Math.PI * 2;
+            const zOff = (r - 1) * 0.25;
+            pts.push([Math.cos(ang) * rad, Math.sin(ang) * rad, zOff]);
+          }
+          for (let i = 0; i < pts.length - 1; i++) {
+            drawLine3D(pts[i], pts[i + 1], 56, r === 1 ? strokeMain : strokeSoft, r === 1 ? 2 : 1.2);
+          }
+        }
+      } else if (holoMode === 1) {
+        // 3D Kugel / Globus-Netz
+        const latSteps = 7, lonSteps = 12, rad = 1.05;
+        for (let i = 1; i < latSteps; i++) {
+          const phi = (i / latSteps) * Math.PI;
+          const y = Math.cos(phi) * rad;
+          const r = Math.sin(phi) * rad;
+          for (let j = 0; j < lonSteps; j++) {
+            const a1 = (j / lonSteps) * Math.PI * 2;
+            const a2 = ((j + 1) / lonSteps) * Math.PI * 2;
+            drawLine3D([Math.cos(a1) * r, y, Math.sin(a1) * r], [Math.cos(a2) * r, y, Math.sin(a2) * r], 62, strokeMain, 1.3);
+          }
+        }
+        for (let j = 0; j < lonSteps; j += 2) {
+          const ang = (j / lonSteps) * Math.PI * 2;
+          for (let i = 0; i < latSteps; i++) {
+            const pA = (i / latSteps) * Math.PI;
+            const pB = ((i + 1) / latSteps) * Math.PI;
+            drawLine3D(
+              [Math.cos(ang) * Math.sin(pA) * rad, Math.cos(pA) * rad, Math.sin(ang) * Math.sin(pA) * rad],
+              [Math.cos(ang) * Math.sin(pB) * rad, Math.cos(pB) * rad, Math.sin(ang) * Math.sin(pB) * rad],
+              62,
+              strokeSoft,
+              1.1
+            );
+          }
+        }
+      } else {
+        // 3D Gitter-Würfel mit Kern
+        const s = 0.85;
+        const v = [
+          [-s,-s,-s],[s,-s,-s],[s,s,-s],[-s,s,-s],
+          [-s,-s,s],[s,-s,s],[s,s,s],[-s,s,s]
+        ];
+        const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+        edges.forEach(([a, b]) => drawLine3D(v[a], v[b], 65, strokeMain, 1.6));
+        drawLine3D([-0.4,0,0],[0.4,0,0],65,strokeSoft,1.2);
+        drawLine3D([0,-0.4,0],[0,0.4,0],65,strokeSoft,1.2);
+        drawLine3D([0,0,-0.4],[0,0,0.4],65,strokeSoft,1.2);
+      }
+      requestAnimationFrame(renderHolo);
+    }
+    renderHolo();
+
+    canvas.addEventListener("pointerdown", e => { drag = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener("pointermove", e => {
+      if (!drag) return;
+      rotY += (e.clientX - lastX) * 0.012;
+      rotX += (e.clientY - lastY) * 0.012;
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { drag = false; });
+
+    function setHoloByCommand(text) {
+      const q = text.toLowerCase();
+      if (q.includes("kugel") || q.includes("globus") || q.includes("erde")) {
+        holoMode = 1;
+        return "3D-Kugelprojektion aktiviert, Sir.";
+      }
+      if (q.includes("gitter") || q.includes("würfel") || q.includes("matrix")) {
+        holoMode = 2;
+        return "3D-Gittermatrix wird angezeigt, Sir.";
+      }
+      if (q.includes("3d") || q.includes("reaktor") || q.includes("hologramm")) {
+        holoMode = 0;
+        return "3D-Reaktormodell im Fokus, Sir.";
+      }
+      return null;
+    }
+
+    function speak(text, resumeLoop = false) {
+      if (!("speechSynthesis" in window)) {
+        busy = false;
+        pulse = 1;
+        if (loopMode && resumeLoop) startRec(true);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/[*#_`~]/g, "");
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = "de-DE";
+      u.rate = 1.02;
+      u.pitch = 0.9;
+
+      const voices = window.speechSynthesis.getVoices();
+      const uri = localStorage.getItem("jarvis_voice_uri") || voiceSelect.value;
+      const voice = voices.find(v => v.voiceURI === uri)
+        || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("de"));
+      if (voice) u.voice = voice;
+
+      u.onstart = () => {
+        busy = true;
+        pulse = 1.12;
+        statusText.textContent = "J.A.R.V.I.S. spricht...";
+      };
+      u.onend = u.onerror = () => {
+        busy = false;
+        pulse = 1;
+        if (loopMode && resumeLoop) {
